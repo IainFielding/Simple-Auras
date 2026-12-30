@@ -1,0 +1,61 @@
+name: Feature request
+description: Suggest an improvement, or an aura that should work without setup.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. This module does one thing: **while you're in range, you have the
+        effect**. It doesn't roll damage, ask for saves, or trigger anything at the start or end of
+        a turn, so suggestions that fit within that are the easiest to say yes to.
+
+        Any active effect can already be an aura: open it, go to its **Aura** tab and tick
+        **Share as an Aura**.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's the problem?
+      description: What are you trying to do that the module makes hard or impossible today?
+      placeholder: My monster's aura should only affect creatures of one type, and I can't set that.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: >-
+        Describe the change. For an aura that should work without setup, give its name, the book or
+        module it's from, its radius, and who it affects.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the module?
+      options:
+        - An aura that should work without setup
+        - The Aura tab and its settings
+        - How auras are drawn on the map
+        - Monsters' areas shown to the Gamemaster
+        - Compatibility with another module or content pack
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+      description: Any workarounds you're using now, or other ways this could be solved.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched the existing issues and this hasn't already been suggested.
+          required: true
