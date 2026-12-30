@@ -400,6 +400,25 @@ const SUITES = {
       () => JSON.stringify(ally.effects.contents.map(e => e._stats.modifiedTime)) === before);
   },
 
+  /**
+   * Foundry deletes whatever is attached to a deleted token, and fails if our own delete got there
+   * first. Checked as ours goes out, because the clash itself is down to timing.
+   */
+  async detachSuite(r) {
+    const effect = feature("paladin", "Aura of Protection");
+    const attached = () => [...token("paladin").attachments.regions].map(x => x.id);
+    await setFlag(effect, { enabled: true, show: true });
+    await r.becomes("a drawn aura is attached to its token", () => attached().length === 1);
+    const id = attached()[0];
+    let seen = null;
+    const hook = Hooks.on("preDeleteRegion", region => { if ( region.id === id ) seen = attached(); });
+    await setFlag(effect, { show: false });
+    await r.becomes("the aura goes when switched off", () => !regions().length);
+    Hooks.off("preDeleteRegion", hook);
+    r.equal("and its token had let go of it before it was deleted", seen, []);
+    await effect.update({ flags: { [MODULE]: globalThis._del } });
+  },
+
   /** 44 creatures and 4 auras: one pass has to stay well inside a frame or two. */
   async speedSuite(r) {
     const extra = [];

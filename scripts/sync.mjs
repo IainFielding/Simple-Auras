@@ -95,6 +95,7 @@ async function pass(sweep) {
     ...(scene ? regionOperations(scene, [...auras.filter(a => a.aura.show), ...collectReminders(scene)]) : []),
     ...(sweep ? game.scenes.filter(s => s !== scene).flatMap(s => regionOperations(s, [])) : [])
   ];
+  for ( const operation of regions ) if ( operation.action === "delete" ) detach(operation);
   if ( effects.length || regions.length ) await foundry.documents.modifyBatch([...effects, ...regions]);
   return effects.length > 0;
 }
@@ -321,6 +322,17 @@ function regionOperations(scene, auras) {
 const regionSig = region => region.flags?.[MODULE_ID]?.region;
 
 const isOrphan = region => !region.parent.tokens.has(region._source.attachment.token);
+
+/**
+ * Take regions we are about to delete off their tokens, on this client only. Foundry deletes whatever
+ * is still attached to a deleted token, which fails if ours is already on its way.
+ */
+function detach({ parent, ids }) {
+  for ( const id of ids ) {
+    const region = parent.regions.get(id);
+    region.attachment.token?.attachments.regions.delete(region);
+  }
+}
 
 /**
  * Delete drawn auras whose token is gone. Foundry leaves one behind when nobody was there to delete
