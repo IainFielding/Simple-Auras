@@ -1,0 +1,130 @@
+name: Bug report
+description: An aura isn't applied, isn't removed, or does something you didn't expect.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please check these first, as they explain most
+        missing auras:
+
+        - A Gamemaster has to be connected. Their client adds and removes the effects.
+        - Auras run on the **active** scene only, and a hidden token gives off no aura.
+        - Walls and closed doors block an aura, unless you turn that off on its **Aura** tab.
+        - An aura stops while its bearer is Incapacitated or dead.
+        - Aura Effects and Active Auras do the same job. Don't run either of them alongside this module.
+
+        Then try again with **only** this module and the D&D 5e system enabled, plus any content
+        module the aura comes from. That shows whether another module is involved.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem, and what you expected to happen instead.
+      placeholder: |
+        My Fighter walked away from the Paladin, but Aura of Protection stayed on their sheet.
+        I expected it to be removed.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What to do to see the problem. Distances, walls, elevation and each token's disposition often matter.
+      placeholder: |
+        1. Put a level 6 Paladin and a Fighter on the active scene, both Friendly
+        2. Move the Fighter to 10 feet from the Paladin
+        3. Move the Fighter to 30 feet away
+        4. "Protected" is still on the Fighter's sheet
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is it about?
+      description: Pick the closest match.
+      options:
+        - Paladin aura
+        - Aura spell
+        - Monster or other feature aura
+        - An aura I set up myself
+        - The Aura tab on an effect
+        - How an aura is drawn on the map
+        - Monsters' areas shown to the Gamemaster
+        - Slow performance
+        - Something else / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: aura
+    attributes:
+      label: Which aura, and where is it from?
+      description: The name of the feature, spell or effect, and the book, module or compendium it came from.
+      placeholder: "Aura of Protection, from the Player's Handbook module"
+    validations:
+      required: true
+
+  - type: textarea
+    id: aura-settings
+    attributes:
+      label: Aura tab settings
+      description: >-
+        If you set the aura up yourself or changed a built-in one, open its effect and paste a
+        screenshot of the **Aura** tab, or list its settings.
+
+  - type: input
+    id: foundry-version
+    attributes:
+      label: Foundry VTT version
+      description: Shown in Game Settings → Support & Issues, e.g. 14.371.
+      placeholder: "14.371"
+    validations:
+      required: true
+
+  - type: input
+    id: system-version
+    attributes:
+      label: D&D 5e system version
+      description: Shown in Game Settings → Support & Issues, e.g. 6.1.2.
+      placeholder: "6.1.2"
+    validations:
+      required: true
+
+  - type: input
+    id: module-version
+    attributes:
+      label: Simple Auras version
+      description: Shown in the Manage Modules list next to the module name.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: >-
+        As the Gamemaster, press F12 to open the developer tools, switch to the Console tab,
+        reproduce the problem, then paste any red error text here. This is automatically formatted
+        as code, so no backticks needed.
+      render: text
+
+  - type: textarea
+    id: modules
+    attributes:
+      label: Other modules in use
+      description: Which other modules are active? Include content modules, and any that change tokens, walls or active effects.
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I reproduced this with only this module and the D&D 5e system enabled (plus any content module needed to see it).
+        - label: I searched the existing issues and this hasn't been reported yet.
+          required: true
