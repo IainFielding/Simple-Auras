@@ -53,6 +53,24 @@
         "name": "Show monsters' areas to the Gamemaster",
         "hint": "Draws the reach of traits such as Stench and Fear Aura around monsters, so you can see who has to save or take damage. Nothing is rolled or applied, and players don't see the areas."
       }
+    },
+    "description": {
+      "conditionImmunityOne": "You have Immunity to the {list} condition.",
+      "conditionImmunityMany": "You have Immunity to the {list} conditions.",
+      "conditionOne": "You have the {list} condition.",
+      "conditionMany": "You have the {list} conditions.",
+      "damageImmunityOne": "You have Immunity to {list} damage.",
+      "damageImmunityMany": "You have Immunity to {list} damage.",
+      "resistanceOne": "You have Resistance to {list} damage.",
+      "resistanceMany": "You have Resistance to {list} damage.",
+      "saveBonus": "You have a +{bonus} bonus to saving throws.",
+      "skillBonus": "You have a +{bonus} bonus to {ability} ({skill}) checks.",
+      "saveAdvantage": "You have Advantage on saving throws.",
+      "saveAdvantageOne": "You have Advantage on {list} saving throws.",
+      "saveAdvantageMany": "You have Advantage on {list} saving throws.",
+      "attackAdvantage": "You have Advantage on attack rolls.",
+      "halfSpeed": "Your Speed is halved.",
+      "halfCover": "You have Half Cover."
     }
   }
 }

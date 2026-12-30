@@ -31,6 +31,14 @@ export const PRESETS = Object.freeze({
   "smite-of-protection": PALADIN // its effect starts disabled: an aura while someone has it switched on
 });
 
+const immuneTo = condition => [{ key: "system.traits.ci.value", type: "add", value: condition }];
+
+/** What these auras give, for versions whose effect is empty, as on dnd5e's own premade Paladin. */
+export const MISSING_CHANGES = Object.freeze({
+  "aura-of-courage": immuneTo("frightened"),
+  "aura-of-devotion": immuneTo("charmed")
+});
+
 /**
  * Features with several effects of which the player applies one to themselves. That one is the aura;
  * the feature's own effects are only the choices.

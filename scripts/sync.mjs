@@ -14,7 +14,7 @@
  */
 
 import { MODULE_ID, SETTINGS } from "./config.mjs";
-import { auraFor, copyData, evaluate, isDown, isNative, radiusOf, runningAuras, toSceneUnits } from "./auras.mjs";
+import { auraFor, copyData, describe, evaluate, fillIn, isDown, isNative, radiusOf, runningAuras, sharedChanges, toSceneUnits } from "./auras.mjs";
 import { loadBuiltIns, reminderAreas, replacesArea } from "./builtin.mjs";
 import { Lead } from "./data/lead.mjs";
 import { DISPOSITION, affectsSide, beats, diff, stableId, stackKey, strength } from "./data/rules.mjs";
@@ -170,7 +170,6 @@ function chooseCopies(auras, actors) {
       if ( !winners.has(actor.uuid) ) winners.set(actor.uuid, new Map());
       const best = winners.get(actor.uuid);
       const mine = { ...candidate, native: isBearer && isNative(effect) };
-      if ( isBearer ) mine.data = withoutIcon(data);
       const current = copyData(actor.effects.get(data._id) ?? {})?.from;
       if ( !best.has(key) || beats(mine, best.get(key), current) ) best.set(key, mine);
     }
@@ -246,20 +245,20 @@ function copyOf(effect) {
   // An effect applied from a chat card knows only the activity it came from.
   const item = effect.system.item?.uuid ?? system.origin?.item ?? system.origin?.activity?.split(".Activity.")[0] ?? null;
   const key = stackKey(name);
+  // A change the author marked as the target's own numbers is left for the target to resolve.
+  const changes = fillIn(sharedChanges(effect), rollData);
+  // dnd5e makes a rider status its own condition, which would stay behind when the copy goes.
+  const allStatuses = [...new Set([...statuses, ...(system.rider?.statuses ?? [])])];
   const data = {
-    name, img, tint, description,
-    // dnd5e makes a rider status its own condition, which would stay behind when the copy goes.
-    statuses: [...new Set([...statuses, ...(system.rider?.statuses ?? [])])],
+    name, img, tint,
+    description: description || describe({ ...system, changes }, allStatuses),
+    statuses: allStatuses,
     type: "base",
     transfer: false,
     system: {
       ...system,
       rider: { statuses: [] },
-      changes: system.changes.map(change => {
-        // A change the author marked as the target's own numbers is left for the target to resolve.
-        if ( (typeof change.value !== "string") || (change.replacement === "target") ) return change;
-        return { ...change, value: Roll.replaceFormulaData(change.value, rollData), replacement: "" };
-      }),
+      changes,
       // Nothing narrower than the item: dnd5e would name that as the source, or the Paladin.
       origin: { ...system.origin, actor: actor.uuid, item, activity: null, effect: null }
     },
@@ -267,11 +266,6 @@ function copyOf(effect) {
   };
   const sig = stableId(JSON.stringify(data));
   return { ...data, _id: stableId(key), sig, flags: { [MODULE_ID]: { copy: { from: effect.uuid, key, sig } } } };
-}
-
-/** The bearer's own copy. Its token needs no icon to say it stands in its own aura. */
-function withoutIcon(data) {
-  return { ...data, showIcon: CONST.ACTIVE_EFFECT_SHOW_ICON.NEVER };
 }
 
 /** Actors beyond the active scene that still hold a copy. */

@@ -181,6 +181,10 @@ export async function open(name) {
     await stage({ shot: "hero", scene: "cathedral" });
     await rogue.sheet.render({ force: true });
     rogue.sheet.changeTab("effects", "primary");
+    for ( const effect of rogue.effects.filter(e => e.flags[MODULE]?.copy) ) {
+      rogue.sheet.element.querySelector(`[data-effect-id="${effect.id}"] [data-action="toggleExpand"], [data-effect-id="${effect.id}"] [data-toggle-description]`).click();
+    }
+    await sleep(800);
     return `[id="${rogue.sheet.id}"]`;
   }
   const effect = (name === "preset-tab")
