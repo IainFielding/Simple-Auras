@@ -6,6 +6,8 @@ auras and aura spells work with no setup, and any other active effect becomes an
 
 ![Krusk the Paladin sharing three auras with the allies around him](docs/screenshots/hero.webp)
 
+> **Please note:** I created this module to aid with my own games, and it may not meet your requirements. There are other modules which may suit your specific requirements better, such as [Aura Effects](https://foundryvtt.com/packages/auraeffects).
+
 ## How It Works
 
 - **In range, you have it. Out of range, you don't.** The effect is added and removed as tokens
