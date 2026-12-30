@@ -27,7 +27,9 @@ const MODULE_ID = "sogrom-simple-auras";
  */
 const DYNAMIC_PREFIXES = [
   // aura.FIELDS.<field>.label|hint, read by Foundry from AuraConfig.LOCALIZATION_PREFIXES
-  "aura.FIELDS"
+  "aura.FIELDS",
+  // description.<kind of benefit>, built in auras.mjs#describe
+  "description"
 ];
 
 /** Every file we scan for key references. */

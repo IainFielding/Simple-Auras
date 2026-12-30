@@ -7,8 +7,9 @@
  */
 
 import { builtInAuras, usePresets } from "./builtin.mjs";
-import { MODULE_ID } from "./config.mjs";
-import { PRESETS, PRESETS_ONCE_APPLIED } from "./data/presets.mjs";
+import { MODULE_ID, t } from "./config.mjs";
+import { benefits } from "./data/describe.mjs";
+import { MISSING_CHANGES, PRESETS, PRESETS_ONCE_APPLIED } from "./data/presets.mjs";
 import { stackKey } from "./data/rules.mjs";
 
 const { BooleanField, ColorField, StringField } = foundry.data.fields;
@@ -168,6 +169,90 @@ export function extendEffectModel() {
       // An effect's conditions are about whoever receives it, so they can't stop the aura itself.
       if ( ignoreMuting ) return undefined;
       return super.isSuppressed || isMuted(this.parent) || undefined;
+    }
+  };
+}
+
+/* -------------------------------------------- */
+/*  Descriptions                                */
+/* -------------------------------------------- */
+
+const reference = id => (id in CONFIG.DND5E.conditionTypes) && `&Reference[${id} apply=false]`;
+const damage = id => CONFIG.DND5E.damageTypes[id]?.label;
+const ability = id => CONFIG.DND5E.abilities[id]?.label;
+
+/** How each kind of benefit names what it covers, for those that do. */
+const NAMES = { conditionImmunity: reference, condition: reference, damageImmunity: damage, resistance: damage, saveAdvantage: ability };
+
+/** dnd5e stores conditions as JSON, and none at all as an empty object or list. */
+const isCondition = json => !!json && !["{}", "[]"].includes(json);
+
+/**
+ * A description for an effect that has none, from what it does: the Player's Handbook ships most of
+ * its auras without one. Blank when the effect does something this can't put into words, or only
+ * does it under certain conditions.
+ * @param {object} system  The effect's system data, with the bearer's numbers filled in.
+ * @param {Iterable<string>} statuses
+ * @returns {string}  HTML
+ */
+export function describe({ changes, conditions }, statuses) {
+  if ( [conditions, ...changes.map(c => c.conditions)].some(isCondition) ) return "";
+  const format = (key, data) => game.i18n.format(`${MODULE_ID}.description.${key}`, data);
+  const sentences = [];
+  for ( const [kind, values] of benefits(changes, statuses, evaluate) ) {
+    if ( kind.startsWith("skillBonus.") ) {
+      const skill = CONFIG.DND5E.skills[kind.split(".")[1]];
+      if ( !skill ) return "";
+      const bonus = values.reduce((sum, n) => sum + n, 0);
+      sentences.push(format("skillBonus", { bonus, skill: skill.label, ability: ability(skill.ability) }));
+    }
+    else if ( kind === "saveBonus" ) sentences.push(format(kind, { bonus: values.reduce((sum, n) => sum + n, 0) }));
+    else if ( !NAMES[kind] || (values[0] === "all") ) sentences.push(t(`description.${kind}`));
+    else {
+      const names = [...new Set(values)].map(NAMES[kind]);
+      if ( !names.every(Boolean) ) return "";
+      sentences.push(format(`${kind}${(names.length > 1) ? "Many" : "One"}`, { list: game.i18n.getListFormatter().format(names) }));
+    }
+  }
+  return sentences.length ? `<p>${sentences.join(" ")}</p>` : "";
+}
+
+/** The changes an effect shares: its own, or what a known aura should have given when it has none. */
+export function sharedChanges(effect) {
+  const { changes } = effect.system._source;
+  if ( changes.length || !presetFor(effect) ) return changes;
+  return MISSING_CHANGES[effect.parent.identifier] ?? changes;
+}
+
+/** Changes with a creature's numbers filled in, except those marked as the target's own. */
+export const fillIn = (changes, rollData) => changes.map(change => {
+  if ( (typeof change.value !== "string") || (change.replacement === "target") ) return change;
+  return { ...change, value: Roll.replaceFormulaData(change.value, rollData), replacement: "" };
+});
+
+/**
+ * Show a bearer's own aura as its allies see theirs: an icon on the token, and a description on the
+ * tooltip. The effect belongs to the feature, so this is only for show and nothing is saved on it.
+ */
+export function extendEffectDocument() {
+  const { ALWAYS, CONDITIONAL } = CONST.ACTIVE_EFFECT_SHOW_ICON;
+  CONFIG.ActiveEffect.documentClass = class AuraActiveEffect extends CONFIG.ActiveEffect.documentClass {
+    /** @inheritDoc */
+    prepareDerivedData() {
+      super.prepareDerivedData();
+      // An effect set never to show an icon keeps to that. A muted one isn't applied, so has none.
+      if ( this._source.showIcon !== CONDITIONAL ) return;
+      this.showIcon = (this.system.actor && isNative(this) && auraFor(this)) ? ALWAYS : CONDITIONAL;
+    }
+
+    /** @inheritDoc */
+    async getPreviewContext(options) {
+      const context = await super.getPreviewContext(options);
+      if ( this.description || !this.system.actor || !auraFor(this) ) return context;
+      const { system, statuses } = this.toObject();
+      const text = describe({ ...system, changes: fillIn(system.changes, this.parent.getRollData()) }, statuses);
+      if ( text ) context.description = await foundry.applications.ux.TextEditor.implementation.enrichHTML(text, { relativeTo: this });
+      return context;
     }
   };
 }

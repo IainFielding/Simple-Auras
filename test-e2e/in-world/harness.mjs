@@ -101,7 +101,9 @@ const SUITES = {
     r.equal("the Paladin's own bonus is untouched", saveTotal(actor("paladin")), 4);
     r.equal("the Paladin has no copy of their own Protection", has("paladin", "Protected"), false);
     await r.becomes("Courage, which ships as apply-on-use, reaches the Paladin", () => has("paladin", "Courageous"));
-    r.equal("without an icon on their own token", copy(actor("paladin"), "Courageous")?.showIcon, 0);
+    const icons = () => token("paladin").object.effects.children.filter(c => c instanceof PIXI.Sprite).length;
+    await r.becomes("the Paladin's token shows an icon for both auras", () => icons() === 2);
+    r.equal("with nothing saved on the feature", feature("paladin", "Aura of Protection")._source.showIcon, 1);
 
     await move("ally", 7, 5); // 10 feet
     await r.becomes("an ally 10 feet away gets Protected", () => has("ally", "Protected"));
@@ -129,12 +131,47 @@ const SUITES = {
     await move("paladin", 5, 5);
   },
 
+  /** The SRD's Paladin auras ship without descriptions. */
+  async describeSuite(r) {
+    await move("ally", 7, 5);
+    await r.becomes("the ally starts in the aura", () => has("ally", "Protected") && has("ally", "Courageous"));
+    const shown = async effect => {
+      const html = (await effect.getPreviewContext()).description;
+      return new DOMParser().parseFromString(html, "text/html").body.textContent.trim();
+    };
+    r.equal("Protection says what it gives, with the Paladin's number", await shown(copy(actor("ally"), "Protected")),
+      "You have a +4 bonus to saving throws.");
+    r.equal("and so does Courage", await shown(copy(actor("ally"), "Courageous")),
+      "You have Immunity to the Frightened condition.");
+    const own = feature("paladin", "Aura of Protection");
+    r.equal("the Paladin's own effect says it too", await shown(own), "You have a +4 bonus to saving throws.");
+    r.equal("with nothing saved on the feature", own._source.description, "");
+    await own.update({ showIcon: 0 });
+    r.equal("an effect set never to show an icon doesn't", own.showIcon, 0);
+    await own.update({ showIcon: 1 });
+    await own.update({ "system.conditions": JSON.stringify([{ k: "attributes.hp.value", o: "gte", v: 1 }]) });
+    r.equal("an effect with conditions isn't described as if it always applied", await shown(own), "");
+    await own.update({ "system.conditions": "{}" });
+
+    // As dnd5e's own premade Paladin has it.
+    const courage = feature("paladin", "Aura of Courage");
+    const { changes } = courage.toObject().system;
+    await courage.update({ "system.changes": [] });
+    await r.stays("an empty Aura of Courage still gives its immunity",
+      () => actor("ally").system.traits.ci.value.has("frightened") && copy(actor("ally"), "Courageous").system.changes.length === 1);
+    r.equal("and says so", await shown(copy(actor("ally"), "Courageous")), "You have Immunity to the Frightened condition.");
+    await courage.update({ "system.changes": changes });
+    await move("ally", 20, 5);
+    await r.becomes("the ally leaves", () => !copies(actor("ally")).length);
+  },
+
   async incapacitatedSuite(r) {
     await move("ally", 7, 5);
     await r.becomes("the ally starts in the aura", () => has("ally", "Protected"));
     await actor("paladin").toggleStatusEffect("stunned", { active: true });
     await r.becomes("a stunned Paladin's aura ends", () => !copies(actor("ally")).length);
     r.equal("for the Paladin too", saveTotal(actor("paladin")), 0);
+    r.equal("and its icon goes", actor("paladin").appliedEffects.filter(e => ["Protected", "Courageous"].includes(e.name)).length, 0);
     await actor("paladin").toggleStatusEffect("stunned", { active: false });
     await r.becomes("and returns afterwards", () => has("ally", "Protected"));
     r.equal("for the Paladin too", saveTotal(actor("paladin")), 4);
@@ -154,6 +191,23 @@ const SUITES = {
     await move("elder", 28, 5);
     await r.becomes("the elder walks off with it", () => !copies(actor("ally")).length);
     await r.becomes("and has their own bonus back", () => saveTotal(actor("elder")) === 1);
+  },
+
+  /** Paladin auras reach 10 feet, and 30 from level 18. */
+  async levelSuite(r) {
+    const level = levels => actor("paladin").items.find(i => i.type === "class").update({ "system.levels": levels });
+    const effect = feature("paladin", "Aura of Protection");
+    await setFlag(effect, { enabled: true, show: true });
+    await move("ally", 11, 5); // 30 feet
+    for ( const [levels, feet] of [[14, 10], [17, 10], [18, 30], [20, 30], [6, 10]] ) {
+      await level(levels);
+      await r.becomes(`level ${levels}: drawn at ${feet} feet`, () => regions()[0]?._source.shapes[0].radius === (feet / 5) * GRID);
+      await r.becomes(`level ${levels}: an ally 30 feet away is ${feet === 30 ? "in" : "out"}`,
+        () => ["Protected", "Courageous"].every(name => has("ally", name) === (feet === 30)));
+    }
+    await effect.update({ flags: { [MODULE]: globalThis._del } });
+    await move("ally", 20, 5);
+    await r.becomes("the drawing goes", () => !regions().length);
   },
 
   /** Auras are round at the corners, like dnd5e's own areas. The Paladin's reaches 10 feet. */

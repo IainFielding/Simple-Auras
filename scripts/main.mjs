@@ -7,7 +7,7 @@
  */
 
 import { MODULE_ID, SETTINGS } from "./config.mjs";
-import { AuraConfig, extendEffectModel } from "./auras.mjs";
+import { AuraConfig, extendEffectDocument, extendEffectModel } from "./auras.mjs";
 import { registerLook } from "./look.mjs";
 import { registerSheet } from "./sheet.mjs";
 import { registerSyncHooks, requestSync } from "./sync.mjs";
@@ -39,6 +39,7 @@ Hooks.once("init", () => {
     onChange: () => requestSync()
   });
   extendEffectModel();
+  extendEffectDocument();
   registerLook();
 });
 
