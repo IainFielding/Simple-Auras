@@ -1,0 +1,58 @@
+{
+  "sogrom-simple-auras": {
+    "aura": {
+      "tab": "Aura",
+      "presetNote": "Simple Auras recognised this feature and filled in these settings. Change them if you need to.",
+      "builtInNote": "Simple Auras already shares this as an aura. Tick the box to use your own settings instead.",
+      "copyNote": "This effect comes from an aura. Simple Auras removes it when the creature leaves.",
+      "FIELDS": {
+        "enabled": {
+          "label": "Share as an Aura",
+          "hint": "Creatures near the bearer get this effect while they stay in range. If several auras have the same effect name, only the strongest applies."
+        },
+        "radius": {
+          "label": "Radius (feet)",
+          "hint": "A number or a formula, such as @scale.paladin.aura. Formulas use the bearer's values."
+        },
+        "targets": {
+          "label": "Affects",
+          "allies": "Allies",
+          "enemies": "Enemies",
+          "all": "Everyone"
+        },
+        "self": {
+          "label": "Affects the Bearer"
+        },
+        "walls": {
+          "label": "Blocked by Walls"
+        },
+        "conscious": {
+          "label": "Ends While Incapacitated",
+          "hint": "The aura switches off while its bearer is Incapacitated or dead."
+        },
+        "always": {
+          "label": "Always On",
+          "hint": "This effect normally waits until the feature is used. Tick this to run the aura all the time."
+        },
+        "show": {
+          "label": "Show on the Map",
+          "hint": "Players see the area only for friendly tokens."
+        },
+        "color": {
+          "label": "Color",
+          "hint": "Leave blank to use the player's color."
+        }
+      }
+    },
+    "settings": {
+      "presets": {
+        "name": "Set up known auras automatically",
+        "hint": "Paladin auras, spells such as Spirit Guardians and Pass without Trace, and a few monster auras work without any setup. An aura you set up yourself on an effect's Aura tab replaces the built-in one."
+      },
+      "reminders": {
+        "name": "Show monsters' areas to the Gamemaster",
+        "hint": "Draws the reach of traits such as Stench and Fear Aura around monsters, so you can see who has to save or take damage. Nothing is rolled or applied, and players don't see the areas."
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "sogrom-simple-auras",
+  "title": "Simple Auras",
+  "description": "Auras that look after themselves, for D&D 5e. Walk up to the Paladin and Aura of Protection is on your sheet. Walk away and it's gone. Paladin auras, aura spells such as Spirit Guardians, and monster auras work with no setup, and any other active effect becomes an aura with one checkbox.",
+  "version": "#{VERSION}#",
+  "compatibility": {
+    "minimum": "14.367",
+    "maximum": "14.999",
+    "verified": "14.371"
+  },
+  "authors": [
+    {
+      "name": "Iain Fielding",
+      "url": "https://iainfielding.com",
+      "discord": "Sogrom"
+    }
+  ],
+  "relationships": {
+    "conflicts": [
+      {
+        "id": "auraeffects",
+        "type": "module",
+        "reason": "Both apply aura effects, so creatures would get each aura twice."
+      },
+      {
+        "id": "ActiveAuras",
+        "type": "module",
+        "reason": "Both apply aura effects, so creatures would get each aura twice."
+      }
+    ],
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.1.2",
+          "maximum": "6.99.99",
+          "verified": "6.1.2"
+        }
+      }
+    ]
+  },
+  "socket": true,
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "media": [
+    {
+      "type": "setup",
+      "url": "modules/sogrom-simple-auras/assets/cover.webp",
+      "loop": false
+    }
+  ],
+  "url": "#{URL}#",
+  "manifest": "#{MANIFEST}#",
+  "download": "#{DOWNLOAD}#",
+  "license": "LICENSE"
+}
