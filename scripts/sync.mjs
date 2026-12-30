@@ -155,12 +155,13 @@ function chooseCopies(auras, actors) {
   for ( const { token, effect, aura, radius, types } of auras ) {
     const data = copyOf(effect);
     const candidate = { data, uuid: effect.uuid, strength: strength(data.system.changes, evaluate) };
-    const area = areaOf(token, aura, radius);
+    let area = null; // worked out only once somebody is near enough for it to matter
     for ( const { actor, tokens } of actors.values() ) {
       if ( types && !types.includes(actor.system.details?.type?.value) ) continue;
       const isBearer = actor === token.actor;
       const reached = isBearer ? aura.self : tokens.some(other =>
-        affectsSide(aura.targets, token.disposition, other.disposition) && other.testInsideRegion(area));
+        affectsSide(aura.targets, token.disposition, other.disposition) && isNear(token, other, radius)
+          && other.testInsideRegion(area ??= areaOf(token, aura, radius)));
       if ( !reached ) continue;
 
       const key = stackKey(effect.name);
@@ -186,6 +187,19 @@ function chooseCopies(auras, actors) {
 /** Whether a creature has an aura's effect already, from a chat card or from dnd5e's own area. */
 const isAppliedByHand = (actor, key) => actor.effects.some(e =>
   (e.type === "base") && !e.disabled && !copyData(e) && (stackKey(e.name) === key) && !auraFor(e));
+
+/**
+ * Whether a token could be in an aura at all, by the boxes around the two. It leaves a square to
+ * spare: it only saves working out areas that reach nobody, and never decides who is in one.
+ */
+function isNear(token, other, radius) {
+  const { distancePixels, size } = token.parent.dimensions;
+  const reach = (radius * distancePixels) + size;
+  const [a, b] = [token, other].map(({ _source: t }) => t);
+  const [sizeA, sizeB] = [token.getSize(a), other.getSize(b)];
+  return (b.x <= a.x + sizeA.width + reach) && (a.x <= b.x + sizeB.width + reach)
+    && (b.y <= a.y + sizeA.height + reach) && (a.y <= b.y + sizeB.height + reach);
+}
 
 /**
  * The area an aura covers, as a throwaway Region document. Foundry's own rules then decide the
@@ -345,6 +359,10 @@ function operations(documentName, parent, existing, sigOf, wanted) {
 /*  What asks for a pass                        */
 /* -------------------------------------------- */
 
+/** Whether a token's update can't matter: it's on another scene, or it only turned on the spot. */
+const isIdle = (token, changes) => (token.parent !== game.scenes.active)
+  || Object.keys(changes).every(key => ["_id", "_stats", "rotation"].includes(key));
+
 export function registerSyncHooks() {
   const channel = `module.${MODULE_ID}`;
   lead = new Lead(foundry.utils.randomID(), (message, receipt) => game.socket.emit(channel, message, {}, receipt));
@@ -358,6 +376,7 @@ export function registerSyncHooks() {
     for ( const action of ["create", "update", "delete"] ) {
       Hooks.on(`${action}${name}`, (document, ...args) => {
         if ( ours(args) || ((name === "Item") && !document.actor) ) return;
+        if ( (name === "Token") && (action === "update") && isIdle(document, args[0]) ) return;
         // A deleted token may leave a linked actor behind, still holding its copies.
         if ( (name === "Token") && (action === "delete") ) sweep();
         else sync();

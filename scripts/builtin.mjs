@@ -8,7 +8,10 @@
 import { MODULE_ID, SETTINGS } from "./config.mjs";
 import { FEATURES, REMINDERS, SPELLS } from "./data/presets.mjs";
 
-export const usePresets = () => game.settings.get(MODULE_ID, SETTINGS.presets);
+let presetsOn = null;
+
+/** Whether built-in auras are on. Read once: it's asked for constantly, and changing it reloads. */
+export const usePresets = () => presetsOn ??= game.settings.get(MODULE_ID, SETTINGS.presets);
 
 /** Effects that areas refer to in compendiums, by uuid; null for one that can't be found. */
 const loaded = new Map();

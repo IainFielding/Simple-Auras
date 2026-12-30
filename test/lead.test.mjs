@@ -69,6 +69,15 @@ describe("Lead", () => {
     expect(await loading).toBe(false);
   });
 
+  it("gives calls that overlap the same answer, and leaves the lead where it is", async () => {
+    const net = network("a", "b");
+    expect(await net.workers()).toEqual(["a"]);
+    const both = Promise.all([net.clients.b.isMine(), net.clients.b.isMine()]);
+    await vi.advanceTimersByTimeAsync(ANSWER_MS * 3);
+    expect(await both).toEqual([false, false]);
+    expect(await net.workers()).toEqual(["a"]);
+  });
+
   it("asks again when the question was lost with the connection", async () => {
     const net = network("a");
     net.offline = true;

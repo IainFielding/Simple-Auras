@@ -27,6 +27,7 @@ export class Lead {
   #send;
   #leads = false;
   #onAnswer = null;
+  #asking = null;
 
   /**
    * @param {string} id  This client's own id.
@@ -41,6 +42,12 @@ export class Lead {
   /** Whether this client is the one to do the work. Immediate once it leads. */
   async isMine() {
     if ( this.#leads ) return true;
+    // Calls that overlap share one question, or the answer would reach only the last of them.
+    return this.#asking ??= this.#ask().finally(() => this.#asking = null);
+  }
+
+  /** Ask who leads, and take over if nobody answers. */
+  async #ask() {
     let retry;
     const answered = await new Promise(resolve => {
       this.#onAnswer = resolve;

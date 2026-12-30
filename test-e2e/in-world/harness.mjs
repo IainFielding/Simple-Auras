@@ -400,7 +400,7 @@ const SUITES = {
       () => JSON.stringify(ally.effects.contents.map(e => e._stats.modifiedTime)) === before);
   },
 
-  /** 60 creatures and 6 auras: one pass has to stay well inside a frame or two. */
+  /** 44 creatures and 4 auras: one pass has to stay well inside a frame or two. */
   async speedSuite(r) {
     const extra = [];
     for ( let i = 0; i < 40; i++ ) extra.push({ ...(await actor("goblin").getTokenDocument({
